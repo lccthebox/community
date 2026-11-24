@@ -52,3 +52,42 @@ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
   observer.unobserve(entry.target);
 }),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(element=>observer.observe(element));
+// Brand video (same behaviour as theboxis.com): load near the viewport, autoplay muted when visible,
+// pause when scrolled away. Reduced motion / data saver: show a play button instead of autoplay.
+(function initBrandVideos(){
+  const videos=document.querySelectorAll('[data-brand-video]');
+  if(!videos.length) return;
+  const saveData=Boolean(navigator.connection&&navigator.connection.saveData);
+  const autoplay=!reduceMotion&&!saveData;
+  const small=window.matchMedia('(max-width: 768px)').matches;
+  videos.forEach(video=>{
+    const frame=video.closest('.brand-video__frame');
+    const playButton=frame&&frame.querySelector('[data-brand-video-play]');
+    const soundButton=frame&&frame.querySelector('[data-brand-video-sound]');
+    let loaded=false, pausedByUser=false;
+    const load=()=>{if(loaded) return; loaded=true; video.src=small?video.dataset.srcSmall:video.dataset.srcLarge; video.preload='auto'};
+    const showPlay=visible=>{if(playButton) playButton.hidden=!visible};
+    const play=()=>{load(); const attempt=video.play(); if(attempt&&attempt.catch) attempt.then(()=>showPlay(false)).catch(()=>showPlay(true))};
+    if(!autoplay) showPlay(true);
+    if(playButton) playButton.addEventListener('click',()=>{pausedByUser=false;play()});
+    video.addEventListener('click',()=>{
+      if(video.paused){pausedByUser=false;play()} else {pausedByUser=true;video.pause();showPlay(true)}
+    });
+    if(soundButton) soundButton.addEventListener('click',()=>{
+      video.muted=!video.muted;
+      soundButton.setAttribute('aria-pressed',String(!video.muted));
+      soundButton.textContent=video.muted?'🔇 Sound on':'🔊 Sound off';
+      if(video.paused){pausedByUser=false;play()}
+    });
+    const watch=()=>{
+      if(!('IntersectionObserver' in window)){if(autoplay) play(); return}
+      new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)) load()},{rootMargin:'300px 0px'}).observe(video);
+      new IntersectionObserver(entries=>entries.forEach(entry=>{
+        if(entry.isIntersecting&&autoplay&&!pausedByUser) play();
+        else if(!entry.isIntersecting&&!video.paused) video.pause();
+      }),{threshold:.4}).observe(video);
+    };
+    // Let the hero photo load first.
+    if(document.readyState==='complete') watch(); else window.addEventListener('load',watch,{once:true});
+  });
+})();
