@@ -174,3 +174,18 @@ dialog h2{font-size:36px}
 .brand-video__play[hidden]{display:none}
 .brand-video__sound:focus-visible,.brand-video__play:focus-visible{outline:none;box-shadow:var(--focus)}
 @media(max-width:900px){.brand-video{padding-top:56px}.brand-video__head{margin-bottom:24px}.brand-video__head p:last-child{font-size:15px}.brand-video__frame{margin-inline:-22px;max-width:none}.brand-video__sound{right:10px;bottom:10px}}
+.visit{padding-bottom:var(--space-section)}
+.visit-list{margin:0;border-top:1px solid var(--line)}
+.visit-list>div{display:grid;grid-template-columns:260px 1fr 1fr;gap:var(--space-2) var(--space-8);padding:var(--space-6) 0;border-bottom:1px solid var(--line)}
+.visit-list dt{font-weight:800}
+.visit-list dt b{margin-left:var(--space-2);color:var(--red)}
+.visit-list dd{margin:0;font-weight:600;line-height:1.5}
+.visit-list dd:only-of-type{grid-column:2/-1}
+.visit-list small{display:block;margin-top:var(--space-1);font-size:14px;font-weight:400;color:var(--ink-muted)}
+.visit-list small a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.visit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4) var(--space-8);margin-top:var(--space-8)}
+.button-ink,.button-ink:hover{background:var(--ink)}
+.form-status.is-success{color:var(--success)}
+.form-help{font-size:13px;margin:var(--space-2) 0 0}
+.form-help a{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.programs{padding-bottom:var(--space-6)}.visit{padding-bottom:82px}.visit-list>div{grid-template-columns:1fr}.visit-list dd:only-of-type{grid-column:auto}.visit-actions .button{width:100%}}
