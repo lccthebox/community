@@ -2,6 +2,7 @@ const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxyhuQI69BhzxYKzX07mcF
 const dialog=document.querySelector('#join-dialog');
 const form=document.querySelector('#join-form');
 const statusText=document.querySelector('.form-status');
+const formHelp=document.querySelector('.form-help');
 const menuButton=document.querySelector('.menu-toggle');
 const primaryNav=document.querySelector('#primary-nav');
 document.querySelectorAll('img[data-fallback-src]').forEach(image=>{
@@ -35,12 +36,15 @@ form.addEventListener('submit',async event=>{
   const submit=form.querySelector('.submit');
   const payload=Object.fromEntries(new FormData(form));
   payload.submitted_at=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
-  submit.disabled=true; submit.textContent='Sending…'; statusText.textContent='';
+  submit.disabled=true; submit.textContent='Sending…'; statusText.textContent=''; statusText.classList.remove('is-success'); formHelp.hidden=true;
   try{
-    await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    form.reset(); statusText.textContent='Thanks — we’ll contact you soon.'; submit.textContent='Request sent';
+    // text/plain keeps this a simple request, so the reply is readable and a failed save is not shown as sent.
+    const response=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    const reply=await response.text();
+    if(!response.ok||/^\s*<|"(?:status|result)"\s*:\s*"(?:error|fail)|"(?:ok|success)"\s*:\s*false|^\s*error/i.test(reply)) throw new Error('Request was not saved');
+    form.reset(); statusText.classList.add('is-success'); statusText.textContent='Thanks — we’ll contact you soon.'; submit.textContent='Request sent';
     setTimeout(()=>{dialog.close();submit.disabled=false;submit.textContent='Send my request';statusText.textContent=''},1800);
-  }catch(error){statusText.textContent='Something went wrong. Please try again.';submit.disabled=false;submit.textContent='Send my request'}
+  }catch(error){statusText.textContent='Your request was not sent. Please try again.';formHelp.hidden=false;submit.disabled=false;submit.textContent='Send my request'}
 });
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
